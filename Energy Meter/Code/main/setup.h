@@ -17,6 +17,18 @@ const float VOLTAGE_DIVIDER    = 11.0;     // 100k + 10k precision divider ratio
 const float SHUNT_RESISTANCE   = 0.00075;  // 75mV / 100A FL-2C brass shunt (0.00075 Ohms)
 const float SHUNT_MAX_CURRENT  = 100.0;    // 100A rating
 
+// --- LINEAR CALIBRATION CONSTANTS (From Bench Regression) ---
+// Voltage: V_cal = V_CAL_SLOPE * V_raw + V_CAL_OFFSET
+const float V_CAL_SLOPE  = 0.964433f;
+const float V_CAL_OFFSET = -0.013969f;
+
+// Current: I_cal = I_CAL_SLOPE * I_raw + I_CAL_OFFSET
+const float I_CAL_SLOPE  = 1.196042f;
+const float I_CAL_OFFSET = 0.000143f;
+
+// Set to -1.0f if you still need to flip current polarity in code, or 1.0f to keep as-is
+const float CURRENT_SIGN   = 1.0f;
+
 // --- DEFAULT FALLBACK CONFIGURATION (Overwritten by NVS Web Settings)
 const char* const DEFAULT_AP_SSID = "EV_Energy_Logger";
 const char* const DEFAULT_AP_PASS = "12345678";

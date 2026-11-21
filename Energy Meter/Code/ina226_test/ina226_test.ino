@@ -7,6 +7,17 @@
 
 INA226_WE ina226 = INA226_WE(INA226_ADDR);
 
+// --- LINEAR CALIBRATION CONSTANTS (From Bench Regression) ---
+// Voltage: V_cal = V_CAL_SLOPE * V_raw + V_CAL_OFFSET
+const float V_CAL_SLOPE  = 0.964433f;
+const float V_CAL_OFFSET = -0.013969f;
+
+// Current: I_cal = I_CAL_SLOPE * I_raw + I_CAL_OFFSET
+const float I_CAL_SLOPE  = 1.196042f;
+const float I_CAL_OFFSET = 0.000143f;
+
+// Set to -1.0f if you still need to flip current polarity in code, or 1.0f to keep as-is
+const float CURRENT_SIGN   = 1.0f;
 const float VOLTAGE_DIVIDER = 11.0;
 const float SHUNT_RESISTANCE = 0.00075; // 75mV / 100A
 const float MAX_CURRENT = 100.0;
@@ -32,15 +43,18 @@ void setup() {
 
 void loop() {
   float busVoltage = ina226.getBusVoltage_V();
-  float rawShuntVolts = ina226.getShuntVoltage_mV() / 1000.0;
-  float packVoltage = busVoltage * VOLTAGE_DIVIDER;
-  float currentA = ina226.getCurrent_A();
+  float rawPackVoltage = busVoltage * VOLTAGE_DIVIDER;
+  float packVoltage = (V_CAL_SLOPE * rawPackVoltage) + V_CAL_OFFSET;
+  if (packVoltage < 0.0f) packVoltage = 0.0f;
+
+  float rawCurrentA = ina226.getCurrent_A();
+  float currentA = CURRENT_SIGN * ((I_CAL_SLOPE * rawCurrentA) + I_CAL_OFFSET);
   float powerW = packVoltage * currentA;
 
-  Serial.print("Divider VBUS: "); Serial.print(busVoltage, 3); Serial.print(" V | ");
-  Serial.print("Actual Pack V: "); Serial.print(packVoltage, 2); Serial.print(" V | ");
-  Serial.print("Shunt Current: "); Serial.print(currentA, 3); Serial.print(" A | ");
-  Serial.print("Power: "); Serial.print(powerW, 2); Serial.println(" W");
+  Serial.print("Divider VBUS: "); Serial.print(busVoltage, 4); Serial.print(" V | ");
+  Serial.print("Actual Pack V: "); Serial.print(packVoltage, 4); Serial.print(" V | ");
+  Serial.print("Shunt Current: "); Serial.print(currentA, 4); Serial.print(" A | ");
+  Serial.print("Power: "); Serial.print(powerW, 3); Serial.println(" W");
 
   delay(1000);
 }

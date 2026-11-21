@@ -182,10 +182,14 @@ void loop() {
     unsigned long elapsedMs = currentMillis - lastSampleTime;
     lastSampleTime = currentMillis;
 
-    // 1. Read Sensors
+    // 1. Read Sensors & Apply Linear Calibration
     busVoltage = ina226.getBusVoltage_V();
-    packVoltage = busVoltage * VOLTAGE_DIVIDER;
-    currentA = ina226.getCurrent_A(); // Negative = Discharging, Positive = Charging
+    float rawPackVoltage = busVoltage * VOLTAGE_DIVIDER;
+    packVoltage = (V_CAL_SLOPE * rawPackVoltage) + V_CAL_OFFSET;
+    if (packVoltage < 0.0f) packVoltage = 0.0f;
+
+    float rawCurrentA = ina226.getCurrent_A();
+    currentA = CURRENT_SIGN * ((I_CAL_SLOPE * rawCurrentA) + I_CAL_OFFSET);
     powerW = packVoltage * currentA;
 
     // 2. Dynamic Sampling Frequency Logic (Hysteresis)
